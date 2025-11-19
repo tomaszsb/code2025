@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building Atlas Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .viewer-section {
+            padding: 40px;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .atlas-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 1.2s ease-in-out;
+        }
+
+        .atlas-image.active {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        .atlas-image.previous {
+            opacity: 1;
+            z-index: 1;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .nav-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .description-area {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            min-height: 150px;
+        }
+
+        .description-area h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .description-area p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .arrow {
+            font-size: 1.5em;
+        }
+
+        @media (max-width: 768px) {
+            .viewer-section {
+                padding: 20px;
+            }
+
+            .image-container {
+                height: 400px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .nav-button {
+                padding: 12px 25px;
+                font-size: 1em;
+            }
+
+            .description-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Building Atlas Viewer</h1>
+            <p>Explore architectural details and building components</p>
+        </div>
+
+        <div class="viewer-section">
+            <div class="image-container" id="imageContainer">
+                <!-- Images will be dynamically loaded here -->
+            </div>
+
+            <div class="navigation">
+                <button class="nav-button" id="prevButton">
+                    <span class="arrow">←</span>
+                    <span>Previous</span>
+                </button>
+                <div class="page-indicator" id="pageIndicator">1 / 1</div>
+                <button class="nav-button" id="nextButton">
+                    <span>Next</span>
+                    <span class="arrow">→</span>
+                </button>
+            </div>
+
+            <div class="description-area">
+                <h2 id="descriptionTitle">Loading...</h2>
+                <p id="descriptionText">Please wait while the building atlas loads...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class BuildingAtlasViewer {
+            constructor() {
+                this.currentIndex = 0;
+                this.isTransitioning = false;
+
+                // Building atlas data - replace these with your actual images
+                this.atlasData = [
+                    {
+                        image: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&h=800&fit=crop',
+                        title: 'Foundation & Structural Base',
+                        description: 'The foundation system includes deep concrete footings, reinforced steel framework, and load-bearing columns. This critical infrastructure distributes the building\'s weight evenly across the ground, ensuring stability and longevity of the entire structure.'
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&h=800&fit=crop',
+                        title: 'Structural Framework',
+                        description: 'The steel and concrete framework forms the building\'s skeleton. Vertical columns and horizontal beams create a grid system that supports floors, walls, and the roof. Each connection point is engineered to withstand specific load requirements and environmental stresses.'
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1200&h=800&fit=crop',
+                        title: 'Exterior Envelope & Facade',
+                        description: 'The building envelope includes exterior walls, windows, insulation, and weather barriers. This protective layer regulates temperature, prevents moisture infiltration, and provides aesthetic appeal while maintaining structural integrity and energy efficiency.'
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&h=800&fit=crop',
+                        title: 'Mechanical Systems',
+                        description: 'HVAC systems, plumbing networks, and electrical infrastructure run throughout the building. These vital systems include air handling units, ductwork, water supply and drainage pipes, electrical panels, and conduit pathways that bring essential services to every floor.'
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&h=800&fit=crop',
+                        title: 'Interior Architecture',
+                        description: 'Interior spaces feature partition walls, ceiling systems, flooring, and finishes. This layer defines room layouts, acoustics, lighting, and aesthetic character. Fire-rated assemblies and accessibility features ensure safety and compliance with building codes.'
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1200&h=800&fit=crop',
+                        title: 'Roof Assembly & Drainage',
+                        description: 'The roof system includes structural decking, waterproofing membranes, insulation, and drainage components. Properly designed roof systems protect against water infiltration, provide thermal performance, and include provisions for equipment mounting and maintenance access.'
+                    }
+                ];
+
+                this.init();
+            }
+
+            init() {
+                this.imageContainer = document.getElementById('imageContainer');
+                this.prevButton = document.getElementById('prevButton');
+                this.nextButton = document.getElementById('nextButton');
+                this.pageIndicator = document.getElementById('pageIndicator');
+                this.descriptionTitle = document.getElementById('descriptionTitle');
+                this.descriptionText = document.getElementById('descriptionText');
+
+                this.loadImages();
+                this.updateUI();
+                this.attachEventListeners();
+            }
+
+            loadImages() {
+                this.atlasData.forEach((item, index) => {
+                    const img = document.createElement('img');
+                    img.src = item.image;
+                    img.alt = item.title;
+                    img.classList.add('atlas-image');
+                    if (index === 0) {
+                        img.classList.add('active');
+                    }
+                    this.imageContainer.appendChild(img);
+                });
+            }
+
+            attachEventListeners() {
+                this.prevButton.addEventListener('click', () => this.navigate(-1));
+                this.nextButton.addEventListener('click', () => this.navigate(1));
+
+                // Keyboard navigation
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowLeft') this.navigate(-1);
+                    if (e.key === 'ArrowRight') this.navigate(1);
+                });
+            }
+
+            navigate(direction) {
+                if (this.isTransitioning) return;
+
+                const newIndex = this.currentIndex + direction;
+                if (newIndex < 0 || newIndex >= this.atlasData.length) return;
+
+                this.isTransitioning = true;
+                const images = this.imageContainer.querySelectorAll('.atlas-image');
+                const currentImage = images[this.currentIndex];
+                const nextImage = images[newIndex];
+
+                // Set up the transition
+                currentImage.classList.add('previous');
+                currentImage.classList.remove('active');
+
+                // Trigger the fade
+                setTimeout(() => {
+                    nextImage.classList.add('active');
+                }, 50);
+
+                // Clean up after transition
+                setTimeout(() => {
+                    currentImage.classList.remove('previous');
+                    this.currentIndex = newIndex;
+                    this.updateUI();
+                    this.isTransitioning = false;
+                }, 1200);
+            }
+
+            updateUI() {
+                const currentData = this.atlasData[this.currentIndex];
+
+                // Update description
+                this.descriptionTitle.textContent = currentData.title;
+                this.descriptionText.textContent = currentData.description;
+
+                // Update page indicator
+                this.pageIndicator.textContent = `${this.currentIndex + 1} / ${this.atlasData.length}`;
+
+                // Update button states
+                this.prevButton.disabled = this.currentIndex === 0;
+                this.nextButton.disabled = this.currentIndex === this.atlasData.length - 1;
+            }
+        }
+
+        // Initialize the viewer when the page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new BuildingAtlasViewer();
+        });
+    </script>
+</body>
+</html>

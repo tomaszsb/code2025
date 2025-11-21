@@ -328,4 +328,127 @@ console.log('static-player-status.css file is beginning to be used - UPDATED 202
   font-style: italic;
 }
 
+/* ======================
+   MOBILE RESPONSIVE STYLES
+   ====================== */
+
+@media (max-width: 768px) {
+  .static-player-status {
+    margin: 5px;
+    padding: 8px;
+    min-height: auto !important;
+    max-height: none !important;
+  }
+
+  .info-panels-container .player-panel:first-child .static-player-status {
+    min-height: auto !important;
+    max-height: none !important;
+  }
+
+  .static-player-status-header {
+    margin-bottom: 8px;
+  }
+
+  .static-player-status-color-indicator {
+    width: 12px;
+    height: 30px;
+  }
+
+  .static-player-status-name {
+    font-size: 1em;
+    padding: 4px 8px;
+  }
+
+  .static-player-status-space {
+    font-size: 0.85em;
+  }
+
+  .static-player-status-section-title {
+    margin: 10px 0 4px 0;
+    font-size: 0.95em;
+  }
+
+  /* Resources grid - single column on mobile */
+  .status-resources {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .static-player-status-resource-item {
+    padding: 4px;
+    font-size: 0.9em;
+  }
+
+  /* Financial status spans full width */
+  .status-financial {
+    grid-column: 1;
+    padding: 6px;
+    margin-top: 6px;
+  }
+
+  .status-financial h4 {
+    font-size: 0.95em;
+  }
+
+  /* Card counts breakdown - smaller cards */
+  .card-counts-container {
+    padding: 6px;
+  }
+
+  .card-counts-breakdown {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 5px;
+  }
+
+  .card-type-count {
+    font-size: 0.85em;
+  }
+
+  .card-type-indicator {
+    width: 16px;
+    height: 16px;
+    font-size: 0.75em;
+  }
+
+  /* Scope table responsive */
+  .static-player-status-scope-container {
+    overflow-x: auto;
+  }
+
+  .static-player-status-scope-table {
+    font-size: 0.85em;
+  }
+
+  .static-player-status-scope-table th {
+    padding: 6px;
+    font-size: 0.85em;
+  }
+
+  .static-player-status-scope-table td {
+    padding: 4px 6px;
+    font-size: 0.85em;
+  }
+}
+
+@media (max-width: 480px) {
+  .static-player-status {
+    margin: 3px;
+    padding: 6px;
+  }
+
+  .static-player-status-name {
+    font-size: 0.95em;
+  }
+
+  .card-counts-breakdown {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+
+  .static-player-status-scope-table th,
+  .static-player-status-scope-table td {
+    padding: 3px 4px;
+    font-size: 0.8em;
+  }
+}
+
 console.log('static-player-status.css code execution finished');

@@ -1361,4 +1361,184 @@ button.loading:after {
   }
 }
 
+/* ======================
+   MOBILE RESPONSIVE STYLES
+   ====================== */
+
+@media (max-width: 768px) {
+  /* Board spaces responsive */
+  .board-space {
+    width: 80px;
+    height: 80px;
+  }
+
+  .space-name {
+    font-size: 0.7rem;
+  }
+
+  .visit-type {
+    font-size: 0.6rem;
+  }
+
+  .player-token {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Space explorer responsive */
+  .space-explorer {
+    padding: 8px;
+  }
+
+  .explorer-title {
+    font-size: 1em;
+  }
+
+  .explorer-space-name {
+    font-size: 1em;
+  }
+
+  .explorer-visit-type {
+    font-size: 0.85em;
+  }
+
+  .explorer-section h4 {
+    font-size: 0.9em;
+  }
+
+  .explorer-description,
+  .explorer-action,
+  .explorer-outcome {
+    font-size: 0.85em;
+    padding: 0.375rem;
+  }
+
+  /* Dice table responsive */
+  .explorer-dice-table {
+    font-size: 0.8em;
+  }
+
+  .explorer-dice-table th {
+    padding: 0.25rem;
+  }
+
+  .explorer-dice-table td {
+    padding: 0.25rem;
+  }
+
+  .dice-roll {
+    width: 2rem;
+    min-width: 2rem;
+  }
+
+  /* Card animation responsive */
+  .animated-card {
+    width: 80%;
+    max-width: 250px;
+    max-height: 350px;
+  }
+
+  .animated-card-header {
+    height: 2rem;
+    font-size: 1em;
+  }
+
+  .animated-card-content {
+    padding: 0.625rem;
+  }
+
+  /* Turn indicator overlay responsive */
+  .enhanced-turn-indicator {
+    padding: 20px;
+    max-width: 90%;
+  }
+
+  .turn-player-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+  }
+
+  .turn-player-name {
+    font-size: 16px;
+  }
+
+  .turn-resources {
+    flex-wrap: wrap;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  /* Victory overlay responsive */
+  .victory-animation {
+    padding: 30px;
+    max-width: 95%;
+  }
+
+  .victory-title {
+    font-size: 24px;
+  }
+
+  .winner-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+  }
+
+  .winner-name {
+    font-size: 18px;
+  }
+
+  /* Toast notifications responsive */
+  .toast-container {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+  }
+
+  .toast {
+    min-width: auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .board-space {
+    width: 60px;
+    height: 60px;
+  }
+
+  .space-name {
+    font-size: 0.6rem;
+  }
+
+  .player-token {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .move-indicator {
+    font-size: 0.5rem;
+    padding: 0.125rem 0.25rem;
+  }
+
+  .enhanced-turn-indicator {
+    padding: 15px;
+  }
+
+  .turn-player-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .victory-animation {
+    padding: 20px;
+  }
+
+  .victory-title {
+    font-size: 20px;
+  }
+}
+
 console.log('game-components.css code execution finished');
